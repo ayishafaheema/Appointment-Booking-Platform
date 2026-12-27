@@ -1,11 +1,18 @@
-
 import uuid
+
 from django.db import models
+from django.db.models import Q
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 
 class Appointment(models.Model):
+
+    class Status(models.TextChoices):
+        CONFIRMED = 'CONFIRMED', 'Confirmed'
+        COMPLETED = 'COMPLETED', 'Completed'
+        CANCELLED = 'CANCELLED', 'Cancelled'
+        RESCHEDULE_PENDING = 'RESCHEDULE_PENDING', 'Reschedule Pending'
 
     patient = models.ForeignKey(
         'accounts.PatientProfile',
@@ -13,20 +20,11 @@ class Appointment(models.Model):
         related_name='appointments'
     )
 
-    doctor = models.ForeignKey(
-        'hospital.Doctor',
+    slot = models.ForeignKey(
+        'hospital.AppointmentSlot',
         on_delete=models.PROTECT,
         related_name='appointments'
     )
-
-    start_at = models.DateTimeField()
-    end_at = models.DateTimeField()
-
-    class Status(models.TextChoices):
-        CONFIRMED = 'CONFIRMED', 'Confirmed'
-        COMPLETED = 'COMPLETED', 'Completed'
-        CANCELLED = 'CANCELLED', 'Cancelled'
-        RESCHEDULE_PENDING = 'RESCHEDULE_PENDING', 'Reschedule Pending'
 
     status = models.CharField(
         max_length=20,
@@ -57,20 +55,24 @@ class Appointment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['slot'],
+                condition=Q(status__in=[
+                    'CONFIRMED',
+                    'RESCHEDULE_PENDING'
+                ]),
+                name='unique_active_appointment_per_slot'
+            )
+        ]
+
     def __str__(self):
         return (
             f"{self.patient.user.email} - "
-            f"{self.doctor.full_name} - "
-            f"{self.start_at}"
+            f"{self.slot.doctor.full_name} - "
+            f"{self.slot.start_at}"
         )
-
-    def clean(self):
-        if self.end_at <= self.start_at:
-            raise ValidationError({
-                'end_at': 'Appointment end time must be after start time.'
-            })
-
-
 
 
 class RescheduleRequest(models.Model):
@@ -86,22 +88,12 @@ class RescheduleRequest(models.Model):
 
     response_deadline = models.DateTimeField()
 
-    proposed_doctor = models.ForeignKey(
-        'hospital.Doctor',
+    proposed_slot = models.ForeignKey(
+        'hospital.AppointmentSlot',
         on_delete=models.PROTECT,
-        related_name='reschedule_requests',
         null=True,
-        blank=True
-    )
-
-    proposed_start_at = models.DateTimeField(
-        null=True,
-        blank=True
-    )
-
-    proposed_end_at = models.DateTimeField(
-        null=True,
-        blank=True
+        blank=True,
+        related_name='proposed_reschedule_requests'
     )
 
     class Status(models.TextChoices):
@@ -137,33 +129,16 @@ class RescheduleRequest(models.Model):
     def __str__(self):
         return (
             f"{self.appointment.patient.user.email} - "
-            f"{self.appointment.doctor.full_name} - "
+            f"{self.appointment.slot.doctor.full_name} - "
             f"{self.status}"
         )
 
     def clean(self):
-
-        if (
-            (self.proposed_start_at is None and self.proposed_end_at is not None)
-            or
-            (self.proposed_start_at is not None and self.proposed_end_at is None)
-        ):
-            raise ValidationError(
-                "Both proposed start time and proposed end time must be provided together."
-            )
-
-        if (
-            self.proposed_start_at is not None
-            and self.proposed_end_at is not None
-        ):
-            if self.proposed_end_at <= self.proposed_start_at:
-                raise ValidationError({
-                    'proposed_end_at':
-                        'Proposed appointment end time must be after proposed start time.'
-                })
+        super().clean()
 
         if (
             self._state.adding
+            and self.response_deadline
             and self.response_deadline <= timezone.now()
         ):
             raise ValidationError({
@@ -176,7 +151,10 @@ class AppointmentHistory(models.Model):
 
     class Action(models.TextChoices):
         BOOKED = 'BOOKED', 'Booked'
-        RESCHEDULE_REQUESTED = 'RESCHEDULE_REQUESTED', 'Reschedule Requested'
+        RESCHEDULE_REQUESTED = (
+            'RESCHEDULE_REQUESTED',
+            'Reschedule Requested'
+        )
         RESCHEDULED = 'RESCHEDULED', 'Rescheduled'
         CANCELLED = 'CANCELLED', 'Cancelled'
         COMPLETED = 'COMPLETED', 'Completed'
@@ -258,11 +236,26 @@ class AppointmentHistory(models.Model):
 class NotificationOutbox(models.Model):
 
     class EventType(models.TextChoices):
-        APPOINTMENT_BOOKED = 'APPOINTMENT_BOOKED', 'Appointment Booked'
-        APPOINTMENT_CANCELLED = 'APPOINTMENT_CANCELLED', 'Appointment Cancelled'
-        RESCHEDULE_REQUESTED = 'RESCHEDULE_REQUESTED', 'Reschedule Requested'
-        APPOINTMENT_RESCHEDULED = 'APPOINTMENT_RESCHEDULED', 'Appointment Rescheduled'
-        APPOINTMENT_REMINDER = 'APPOINTMENT_REMINDER', 'Appointment Reminder'
+        APPOINTMENT_BOOKED = (
+            'APPOINTMENT_BOOKED',
+            'Appointment Booked'
+        )
+        APPOINTMENT_CANCELLED = (
+            'APPOINTMENT_CANCELLED',
+            'Appointment Cancelled'
+        )
+        RESCHEDULE_REQUESTED = (
+            'RESCHEDULE_REQUESTED',
+            'Reschedule Requested'
+        )
+        APPOINTMENT_RESCHEDULED = (
+            'APPOINTMENT_RESCHEDULED',
+            'Appointment Rescheduled'
+        )
+        APPOINTMENT_REMINDER = (
+            'APPOINTMENT_REMINDER',
+            'Appointment Reminder'
+        )
 
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
