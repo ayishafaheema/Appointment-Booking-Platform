@@ -31,9 +31,9 @@ Patients can:
 
 ### Administrator
 
-A single administrator manages the entire hospital.
+Multiple authorized administrators can manage the hospital system. Each administrator has specific roles and permissions based on their responsibilities.
 
-The administrator can:
+The administrators can:
 
 - Create and manage departments.
 - Add, update, activate, and deactivate doctor profiles.
@@ -44,9 +44,11 @@ The administrator can:
 - Initiate appointment rescheduling requests.
 - Set response deadlines for rescheduling requests.
 - Cancel appointments with a reason and remark.
+- Manage administrator accounts, roles, and permissions (Super Admin only).
+
+The system uses Role-Based Access Control (RBAC) to restrict administrative actions according to assigned permissions.
 
 Doctors do not have separate login accounts in the initial version.
-
 ## 3. Key Features
 
 ### Authentication and User Management
