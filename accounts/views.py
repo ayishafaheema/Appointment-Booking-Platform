@@ -1,7 +1,9 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
+
 from accounts.forms import PatientRegistrationForm
 from accounts.models import PatientProfile
 
@@ -40,3 +42,8 @@ def login_view(request):
 @login_required
 def patient_dashboard(request):
     return render(request, "accounts/patient_dashboard.html")
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect('login_view')

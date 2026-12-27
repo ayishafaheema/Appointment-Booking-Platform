@@ -64,12 +64,21 @@
 
 <body>
     <nav class="dashboard-nav">
-        <div class="container py-3 d-flex align-items-center gap-3">
-            <div class="hospital-icon d-flex align-items-center
-                        justify-content-center" aria-hidden="true">+</div>
-            <span class="h5 fw-semibold mb-0">Patient Portal</span>
-        </div>
-    </nav>
+    <div class="container py-3 d-flex align-items-center gap-3">
+        <div class="hospital-icon d-flex align-items-center
+                    justify-content-center" aria-hidden="true">+</div>
+        <span class="h5 fw-semibold mb-0">Patient Portal</span>
+
+        <form method="post" action="{% url 'logout_view' %}"
+              class="ms-auto mb-0"
+              onsubmit="return confirm('Are you sure you want to log out?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">
+                Logout
+            </button>
+        </form>
+    </div>
+</nav>
 
     <main class="container py-5">
         <header class="mb-4">
