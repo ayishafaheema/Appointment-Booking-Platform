@@ -33,15 +33,35 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            return redirect("patient_dashboard")
+            print("Logged-in email:", request.user.email)
+            print("Logged-in role:", request.user.role)
+            print("Authenticated:", request.user.is_authenticated)
 
-        error = "Invalid email or password."
+
+
+            if user.role == "ADMIN":
+                return redirect("admin_dashboard")
+
+            elif user.role == "PATIENT":
+                return redirect("patient_dashboard")
+
+        else:
+            error = "Invalid email or password."
 
     return render(request, "accounts/login.html", {"error": error})
+
+
 
 @login_required
 def patient_dashboard(request):
     return render(request, "accounts/patient_dashboard.html")
+
+@login_required
+def admin_dashboard(request):
+    if request.user.role != "ADMIN":
+        return redirect("login_view")
+
+    return render(request, "accounts/admin_dashboard.html")
 
 @require_POST
 def logout_view(request):

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #eaf6f3;
+            color: #193b3a;
+            min-height: 100vh;
+        }
+
+        .dashboard-nav {
+            background: white;
+            border-bottom: 1px solid #d5e5e1;
+        }
+
+        .brand-icon, .section-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #d8f0eb;
+            color: #147d73;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 28px;
+        }
+
+        .welcome-card {
+            background: #d8f0eb;
+            border: 1px solid #d5e5e1;
+            border-radius: 20px;
+            padding: 28px;
+        }
+
+        .dashboard-card {
+            height: 100%;
+            background: white;
+            border: 1px solid #d5e5e1;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(25, 59, 58, 0.06);
+        }
+        .dashboard-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        .dashboard-card,
+        .dashboard-card h3 {
+    color: #193b3a;
+}
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            font-size: 20px;
+        }
+
+        .muted-text {
+            color: #52706b;
+        }
+
+        .logout-btn {
+            color: #147d73;
+            border: 1px solid #147d73;
+            border-radius: 12px;
+            padding: 8px 18px;
+        }
+
+        .logout-btn:hover {
+            background: #147d73;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="dashboard-nav">
+    <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-icon">+</span>
+            <span class="fw-semibold fs-5">Admin Portal</span>
+        </div>
+
+        <form method="post" action="{% url 'logout_view' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn logout-btn">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<main class="container py-4 py-md-5">
+    <section class="welcome-card mb-4">
+        <p class="small fw-semibold mb-2">Hospital Administration</p>
+        <h1 class="h3 fw-bold mb-2">Welcome, {{ request.user.email }}</h1>
+        <p class="muted-text mb-0">
+            Manage hospital departments, doctors, schedules and appointments.
+        </p>
+    </section>
+
+    <h2 class="h4 fw-semibold mb-3">Management</h2>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'department_list' %}" class="text-decoration-none">
+
+                <section class="dashboard-card">
+                    <span class="section-icon mb-3">D</span>
+
+                    <h3 class="h5 fw-semibold">Departments</h3>
+
+                    <p class="muted-text mb-0">
+                        Create and manage hospital departments.
+                    </p>
+                </section>
+
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <section class="dashboard-card">
+                <span class="section-icon mb-3">Dr</span>
+                <h3 class="h5 fw-semibold">Doctors</h3>
+                <p class="muted-text mb-0">
+                    Add doctors, assign departments and manage their details.
+                </p>
+            </section>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <section class="dashboard-card">
+                <span class="section-icon mb-3">A</span>
+                <h3 class="h5 fw-semibold">Availability</h3>
+                <p class="muted-text mb-0">
+                    Set doctor schedules and unavailable periods.
+                </p>
+            </section>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <section class="dashboard-card">
+                <span class="section-icon mb-3">B</span>
+                <h3 class="h5 fw-semibold">Appointments</h3>
+                <p class="muted-text mb-0">
+                    View bookings and manage appointment status.
+                </p>
+            </section>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <section class="dashboard-card">
+                <span class="section-icon mb-3">R</span>
+                <h3 class="h5 fw-semibold">Reschedule Requests</h3>
+                <p class="muted-text mb-0">
+                    Review and initiate appointment rescheduling.
+                </p>
+            </section>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
