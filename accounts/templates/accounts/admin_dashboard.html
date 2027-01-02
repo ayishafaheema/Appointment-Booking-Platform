@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,19 +51,19 @@
             border-radius: 20px;
             padding: 24px;
             box-shadow: 0 4px 14px rgba(25, 59, 58, 0.06);
-        }
-        .dashboard-card {
             transition: transform 0.2s ease, box-shadow 0.2s ease;
+            color: #193b3a;
         }
 
         .dashboard-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         }
-        .dashboard-card,
+
         .dashboard-card h3 {
-    color: #193b3a;
-}
+            color: #193b3a;
+        }
+
         .section-icon {
             width: 44px;
             height: 44px;
@@ -87,10 +88,14 @@
         }
     </style>
 </head>
+
 <body>
+
+<!-- Navigation Bar -->
 
 <nav class="dashboard-nav">
     <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+
         <div class="d-flex align-items-center gap-2">
             <span class="brand-icon">+</span>
             <span class="fw-semibold fs-5">Admin Portal</span>
@@ -98,78 +103,172 @@
 
         <form method="post" action="{% url 'logout_view' %}">
             {% csrf_token %}
-            <button type="submit" class="btn logout-btn">Logout</button>
+
+            <button type="submit" class="btn logout-btn">
+                Logout
+            </button>
         </form>
+
     </div>
 </nav>
 
+
+<!-- Dashboard Content -->
+
 <main class="container py-4 py-md-5">
+
+    <!-- Welcome Section -->
+
     <section class="welcome-card mb-4">
-        <p class="small fw-semibold mb-2">Hospital Administration</p>
-        <h1 class="h3 fw-bold mb-2">Welcome, {{ request.user.email }}</h1>
+
+        <p class="small fw-semibold mb-2">
+            Hospital Administration
+        </p>
+
+        <h1 class="h3 fw-bold mb-2">
+            Welcome, {{ request.user.email }}
+        </h1>
+
         <p class="muted-text mb-0">
             Manage hospital departments, doctors, schedules and appointments.
         </p>
+
     </section>
 
-    <h2 class="h4 fw-semibold mb-3">Management</h2>
+
+    <!-- Management Section -->
+
+    <h2 class="h4 fw-semibold mb-3">
+        Management
+    </h2>
+
 
     <div class="row g-3">
+
+        <!-- Department Management -->
+
         <div class="col-md-6 col-lg-4">
+
             <a href="{% url 'department_list' %}" class="text-decoration-none">
 
                 <section class="dashboard-card">
-                    <span class="section-icon mb-3">D</span>
 
-                    <h3 class="h5 fw-semibold">Departments</h3>
+                    <span class="section-icon mb-3">
+                        D
+                    </span>
+
+                    <h3 class="h5 fw-semibold">
+                        Departments
+                    </h3>
 
                     <p class="muted-text mb-0">
                         Create and manage hospital departments.
                     </p>
+
                 </section>
 
             </a>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <section class="dashboard-card">
-                <span class="section-icon mb-3">Dr</span>
-                <h3 class="h5 fw-semibold">Doctors</h3>
-                <p class="muted-text mb-0">
-                    Add doctors, assign departments and manage their details.
-                </p>
-            </section>
+
         </div>
 
+
+        <!-- Doctor Management -->
+
         <div class="col-md-6 col-lg-4">
+
+            <a href="{% url 'doctor_list' %}" class="text-decoration-none">
+
+                <section class="dashboard-card">
+
+                    <span class="section-icon mb-3">
+                        Dr
+                    </span>
+
+                    <h3 class="h5 fw-semibold">
+                        Doctors
+                    </h3>
+
+                    <p class="muted-text mb-0">
+                        Add doctors, assign departments and manage their details.
+                    </p>
+
+                </section>
+
+            </a>
+
+        </div>
+
+
+        <!-- Doctor Availability -->
+
+        <div class="col-md-6 col-lg-4">
+
             <section class="dashboard-card">
-                <span class="section-icon mb-3">A</span>
-                <h3 class="h5 fw-semibold">Availability</h3>
+
+                <span class="section-icon mb-3">
+                    A
+                </span>
+
+                <h3 class="h5 fw-semibold">
+                    Availability
+                </h3>
+
                 <p class="muted-text mb-0">
                     Set doctor schedules and unavailable periods.
                 </p>
+
             </section>
+
         </div>
 
+
+        <!-- Appointment Management -->
+
         <div class="col-md-6 col-lg-4">
+
             <section class="dashboard-card">
-                <span class="section-icon mb-3">B</span>
-                <h3 class="h5 fw-semibold">Appointments</h3>
+
+                <span class="section-icon mb-3">
+                    B
+                </span>
+
+                <h3 class="h5 fw-semibold">
+                    Appointments
+                </h3>
+
                 <p class="muted-text mb-0">
                     View bookings and manage appointment status.
                 </p>
+
             </section>
+
         </div>
 
+
+        <!-- Reschedule Requests -->
+
         <div class="col-md-6 col-lg-4">
+
             <section class="dashboard-card">
-                <span class="section-icon mb-3">R</span>
-                <h3 class="h5 fw-semibold">Reschedule Requests</h3>
+
+                <span class="section-icon mb-3">
+                    R
+                </span>
+
+                <h3 class="h5 fw-semibold">
+                    Reschedule Requests
+                </h3>
+
                 <p class="muted-text mb-0">
                     Review and initiate appointment rescheduling.
                 </p>
+
             </section>
+
         </div>
+
     </div>
+
 </main>
 
 </body>
